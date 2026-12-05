@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+case "$1" in
+    remove|purge|abort-install) rm -f /usr/lib/cybervaras-recon/nmap-cap /usr/lib/cybervaras-recon/nmap-cap.new
+                                rm -f /etc/sudoers.d/cybervaras-recon ;;
+esac
+exit 0

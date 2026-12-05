@@ -1,0 +1,43 @@
+{
+  "app_name": "CyberVaras Recon",
+  "package_name": "cybervaras-recon",
+  "bin_name": "cybervaras-recon",
+  "version": "1.2.3",
+  "description": "Network recon and quick security audit with nmap / Reconocimiento de red y auditoria rapida con nmap",
+
+  "store": {
+    "summary": "nmap network recon & quick audit, ES/EN. Authorized networks only.",
+    "description": "CyberVaras Recon turns the CardputerZero into a pocket network auditor built on nmap. Pick your connected network (WiFi or USB cable) and it discovers live hosts, scans their top ports and flags risky exposures (Telnet, FTP, SMB, VNC, weak TLS/SSH, expired certificates...). Choose any recently found host for targeted scans: services, OS, web, SSH, SMB, UDP, all ports or NSE vulnerabilities. Reports are saved as JSON and Markdown. A scope guard asks for confirmation before scanning any network and keeps a list of authorized networks. English and Spanish interface (Idioma / Language menu). Educational and defensive use only: scan only networks you own or are authorized to test.\n\nCyberVaras Recon convierte el CardputerZero en un auditor de red de bolsillo basado en nmap: descubre hosts, escanea puertos, detecta exposiciones riesgosas y guarda informes JSON/Markdown. Interfaz en espanol e ingles. Uso educativo y defensivo: escanee solo redes propias o autorizadas.",
+    "categories": ["Security", "Education"],
+    "screenshots": [
+      "screenshots/01-menu.png",
+      "screenshots/02-scan-network.png",
+      "screenshots/03-results.png",
+      "screenshots/04-finding.png"
+    ],
+    "icon": "packaging/icon.png",
+    "license": "MIT",
+    "source_repo": "https://github.com/nicsanchezr/cyberrecon-cardputerzero",
+    "author": { "github": "nicsanchezr", "display_name": "Nicolás Sánchez" },
+    "share_code": "CVRC",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": true,
+      "additional_hardware": false,
+      "background_service": false,
+      "external_display": false
+    },
+    "locales": {
+      "es": {
+        "title": "CyberVaras Recon",
+        "summary": "Reconocimiento y auditoria rapida de red con nmap. Solo redes autorizadas."
+      },
+      "en": {
+        "title": "CyberVaras Recon",
+        "summary": "nmap network recon & quick audit, ES/EN. Authorized networks only."
+      }
+    }
+  }
+}

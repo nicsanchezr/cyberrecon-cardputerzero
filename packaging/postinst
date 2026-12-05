@@ -1,0 +1,23 @@
+#!/bin/sh
+set -e
+# Upgrades from <=1.1: drop the old sudo rule (the app no longer runs as root).
+rm -f /etc/sudoers.d/cybervaras-recon /usr/lib/cybervaras-recon/run
+
+# Private nmap copy with network capabilities, so the app runs unprivileged.
+CAP=/usr/lib/cybervaras-recon/nmap-cap
+NM=$(command -v nmap || true)
+if [ -n "$NM" ] && command -v setcap >/dev/null 2>&1; then
+    cp -f "$NM" "$CAP.new"
+    if getent group pi >/dev/null 2>&1; then
+        chown root:pi "$CAP.new"; chmod 0750 "$CAP.new"
+    else
+        chown root:root "$CAP.new"; chmod 0755 "$CAP.new"
+    fi
+    if setcap cap_net_raw,cap_net_admin,cap_net_bind_service+eip "$CAP.new"; then
+        mv -f "$CAP.new" "$CAP"
+    else
+        rm -f "$CAP.new"
+        echo "cybervaras-recon: setcap failed; the app will run nmap in limited mode" >&2
+    fi
+fi
+exit 0
