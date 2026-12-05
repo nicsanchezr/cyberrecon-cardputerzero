@@ -48,7 +48,7 @@ For a chosen host: quick, services (`-sV`), audit (NSE scripts), specific ports,
 ## Install
 
 ```
-sudo apt install ./cybervaras-recon_1.3.6_arm64.deb
+sudo apt install ./cybervaras-recon_1.3.8_arm64.deb
 ```
 
 Open **CV-Recon** from the APPLaunch menu.
@@ -128,7 +128,7 @@ Para un equipo elegido: rápido, servicios (`-sV`), auditoría (scripts NSE), pu
 ### Instalación
 
 ```
-sudo apt install ./cybervaras-recon_1.3.6_arm64.deb
+sudo apt install ./cybervaras-recon_1.3.8_arm64.deb
 ```
 
 Abre **CV-Recon** desde el menú de APPLaunch.

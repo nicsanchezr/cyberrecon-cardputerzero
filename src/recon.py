@@ -27,7 +27,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from i18n import t, get_lang, set_lang, LANGS  # noqa: E402
 
-VERSION = "1.3.6"
+VERSION = "1.3.8"
 HOME = os.environ.get("RECON_HOME") or os.path.join(os.path.expanduser("~"), ".config", "CyberVarasRecon")
 DATA = os.path.join(HOME, "data")
 SCOPE_FILE = os.path.join(HOME, "scope.txt")
@@ -107,7 +107,14 @@ def run(cmd, timeout=None):
         return 124, "", "timeout"
 
 
-NMAP_CAP = "/usr/lib/cybervaras-recon/nmap-cap"  # copia de nmap con capabilities (la crea postinst)
+NMAP_CAP = "/usr/lib/cybervaras-recon/nmap-cap"  # copia de nmap con capabilities (el paquete trae un archivo vacio; postinst lo llena)
+
+
+def _size(path):
+    try:
+        return os.path.getsize(path)
+    except OSError:
+        return 0
 
 
 def nmap_base():
@@ -115,7 +122,7 @@ def nmap_base():
     env = os.environ.get("CYBERRECON_NMAP")
     if env:
         return [env]
-    if os.geteuid() != 0 and os.access(NMAP_CAP, os.X_OK):
+    if os.geteuid() != 0 and os.access(NMAP_CAP, os.X_OK) and _size(NMAP_CAP) > 0:
         return [NMAP_CAP, "--privileged"]
     return ["nmap"]
 

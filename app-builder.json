@@ -2,7 +2,7 @@
   "app_name": "CyberVaras Recon",
   "package_name": "cybervaras-recon",
   "bin_name": "cybervaras-recon",
-  "version": "1.3.6",
+  "version": "1.3.8",
   "description": "Network recon and quick security audit with nmap / Reconocimiento de red y auditoria rapida con nmap",
 
   "store": {

@@ -36,7 +36,10 @@ put("packaging/cybervaras-recon.png", "usr/share/APPLaunch/share/images/%s.png" 
 put("LICENSE", "usr/share/doc/%s/copyright" % PKG, 0o644)
 put("README.md", "usr/share/doc/%s/README.md" % PKG, 0o644)
 put("packaging/postinst", "DEBIAN/postinst", 0o755)
-put("packaging/postrm", "DEBIAN/postrm", 0o755)
+# empty placeholder: postinst fills it with a capability-enabled copy of nmap
+ph = os.path.join(stage, "usr/lib/%s/nmap-cap" % PKG)
+open(ph, "w").close()
+os.chmod(ph, 0o755)
 
 size_kb = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(stage) for f in fs) // 1024
 with open(os.path.join(stage, "DEBIAN", "control"), "w") as f:
