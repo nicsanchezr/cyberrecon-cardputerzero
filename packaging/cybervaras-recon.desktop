@@ -1,12 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=Recon
-Name[es]=Recon
+Name=CV-Recon
+Name[es]=CV-Recon
 Comment=nmap network recon and quick audit
 Comment[es]=Reconocimiento y auditoria rapida de red con nmap
 Exec=/usr/bin/cybervaras-recon
-Terminal=true
-Sysplause=true
+Terminal=false
 Icon=share/images/cybervaras-recon.png
 Categories=Security;Network;
 StartupNotify=false

@@ -174,8 +174,9 @@ _RAW = [
     # --- selector de host
     ("pick.title", "ELEGIR HOST", "PICK HOST"),
     ("pick.audit", "AUDITAR", "AUDIT"),
-    ("pick.write", "[ escribir IP... ]", "[ type IP... ]"),
-    ("pick.scannet", "[ escanear mi red ]", "[ scan my network ]"),
+    ("pick.write", "Escribir una IP", "Type an IP"),
+    ("pick.scannet", "Escanear mi red", "Scan my network"),
+    ("pick.known", "Equipos conocidos (%d)", "Known hosts (%d)"),
     ("pick.ip", "IP", "IP"),
     ("pick.ipprompt", "IP del host:", "Host IP:"),
     # --- escaneo de red
@@ -253,8 +254,8 @@ _RAW = [
     ("about.4", "github.com/nicsanchezr/cyberrecon-cardputerzero", "github.com/nicsanchezr/cyberrecon-cardputerzero"),
     ("about.5", "Uso educativo y defensivo.", "Educational and defensive use only."),
     ("slot.up", "SUBIR", "UP"), ("slot.down", "BAJAR", "DOWN"), ("slot.ok", "OK", "OK"),
-    ("slot.back", "ATRAS", "BACK"), ("slot.exit", "SALIR", "EXIT"), ("slot.view", "VER", "VIEW"),
-    ("slot.yes", "SI", "YES"), ("slot.no", "NO", "NO"), ("slot.cancel", "CANCEL", "CANCEL"),
+    ("slot.back", "ATRÁS", "BACK"), ("slot.exit", "SALIR", "EXIT"), ("slot.view", "VER", "VIEW"),
+    ("slot.yes", "SI", "YES"), ("slot.no", "NO", "NO"), ("slot.cancel", "PARAR", "STOP"),
     ("info.mode.root", "completo (root)", "full (root)"),
     ("info.mode.caps", "completo (capabilities)", "full (capabilities)"),
     ("info.mode.limited", "LIMITADO (sin raw sockets)", "LIMITED (no raw sockets)"),

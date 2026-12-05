@@ -20,4 +20,9 @@ if [ -n "$NM" ] && command -v setcap >/dev/null 2>&1; then
         echo "cybervaras-recon: setcap failed; the app will run nmap in limited mode" >&2
     fi
 fi
+# Precompile the modules: the unprivileged user cannot write .pyc files in /usr/lib,
+# and without them every launch recompiles everything.
+if command -v python3 >/dev/null 2>&1; then
+    python3 -m compileall -q /usr/lib/cybervaras-recon || true
+fi
 exit 0

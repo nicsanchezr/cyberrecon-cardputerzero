@@ -20,7 +20,7 @@ nmap-based network recon and quick security audit for the **M5Stack CardputerZer
 ## Install
 
 ```
-sudo apt install ./cybervaras-recon_1.2.3_arm64.deb
+sudo apt install ./cybervaras-recon_1.3.6_arm64.deb
 ```
 
 Open **CyberVaras Recon** from the APPLaunch menu. Keys: `f`/`x` (or arrows) move, `c`/Enter accepts, `z`/`q` goes back. The labels at the bottom line up with number keys `4`–`8` under the screen (4 up, 5 down, 6 OK, 7 back).
@@ -37,7 +37,7 @@ python3 /usr/lib/cybervaras-recon/recon.py report --lang en
 ## Build
 
 ```
-python3 build_deb.py        # needs dpkg-deb; writes dist/cybervaras-recon_1.2.3_arm64.deb
+python3 build_deb.py        # needs dpkg-deb; writes dist/cybervaras-recon_1.3.6_arm64.deb
 ```
 
 Store screenshots (320×170) can be captured on the device with `tools/fbshot.py`.
@@ -72,7 +72,7 @@ Reconocimiento de red y auditoría rápida basados en nmap para el **M5Stack Car
 ### Instalación
 
 ```
-sudo apt install ./cybervaras-recon_1.2.3_arm64.deb
+sudo apt install ./cybervaras-recon_1.3.6_arm64.deb
 ```
 
 Abra **CyberVaras Recon** desde el menú de APPLaunch. Teclas: `f`/`x` (o flechas) mueven, `c`/Enter acepta, `z`/`q` vuelve. Las etiquetas de la fila inferior coinciden con las teclas numéricas `4`–`8` bajo la pantalla (4 sube, 5 baja, 6 OK, 7 atrás).

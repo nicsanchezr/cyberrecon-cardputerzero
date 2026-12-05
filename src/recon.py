@@ -27,7 +27,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from i18n import t, get_lang, set_lang, LANGS  # noqa: E402
 
-VERSION = "1.2.3"
+VERSION = "1.3.6"
 HOME = os.environ.get("RECON_HOME") or os.path.join(os.path.expanduser("~"), ".config", "CyberVarasRecon")
 DATA = os.path.join(HOME, "data")
 SCOPE_FILE = os.path.join(HOME, "scope.txt")

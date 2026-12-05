@@ -82,6 +82,7 @@ class UI:
                 self.CYAN = curses.color_pair(4)
         except curses.error:
             pass
+        self.BOLD = curses.A_BOLD
         self.TITLE, self.SEL, self.FOOT = curses.A_REVERSE | curses.A_BOLD, curses.A_REVERSE, curses.A_NORMAL
         try:
             if curses.has_colors():
@@ -159,9 +160,9 @@ class UI:
                 self.put(y0 + i, 0, (prefix + r["text"]).ljust(w - 1) if sel else prefix + r["text"], attr)
             k = self.key()
             if k in UP:
-                idx -= 1
+                idx = idx - 1 if idx > 0 else max(0, len(rows) - 1)
             elif k in DOWN:
-                idx += 1
+                idx = idx + 1 if idx < len(rows) - 1 else 0
             elif k in PGUP:
                 idx -= body
             elif k in PGDN:
@@ -321,9 +322,9 @@ def result_rows(ui, res):
     if res["kind"] == "network":
         withp = sum(1 for h in res["hosts"] if h["ports"])
         rows.append({"text": t("res.network", res["target"], len(res["hosts"]), withp),
-                     "attr": curses.A_BOLD})
+                     "attr": ui.BOLD})
     for h in res["hosts"]:
-        rows.append({"text": "== %s %s" % (h["ip"], h["hostname"] or ""), "attr": curses.A_BOLD})
+        rows.append({"text": "== %s %s" % (h["ip"], h["hostname"] or ""), "attr": ui.BOLD})
         if h.get("vendor") or h.get("mac"):
             rows.append({"text": "   %s %s" % (h.get("mac") or "", recon.vendor_label(h.get("vendor")))})
         if h.get("os"):
@@ -334,7 +335,7 @@ def result_rows(ui, res):
         if not h["ports"] and res["kind"] != "discover":
             rows.append({"text": t("res.noports")})
     if res["findings"]:
-        rows.append({"text": t("res.findings", len(res["findings"])), "attr": curses.A_BOLD})
+        rows.append({"text": t("res.findings", len(res["findings"])), "attr": ui.BOLD})
     for f in res["findings"]:
         title, detail = recon.render_finding(f)
         rows.append({
@@ -378,7 +379,9 @@ def show_hosts(ui, res, title):
         for worst, _, _, h, c in items:
             name = recon.vendor_label(h.get("vendor")) if not h.get("hostname") else h["hostname"]
             ports = (t("hl.ports", len(h["ports"])) + " ") if h["ports"] else ""
-            rows.append({"text": "%-14s %-8s %s%s" % (h["ip"], badge(c), ports, name[:16]),
+            chips = [(sv, c[sv]) for sv in recon.SEV_ORDER if c.get(sv)]
+            rows.append({"ip": h["ip"], "name": name, "chips": chips,
+                         "text": "%-14s %-8s %s%s" % (h["ip"], badge(c), ports, name[:16]),
                          "attr": ui.SEV_ATTR[next(s for s in recon.SEV_ORDER if recon.SEV_ORDER[s] == worst)] if worst < 9 else 0})
         idx = ui.listview(title, rows, fs("view"), idx or 0,
                           header=[(summary, ui.YELLOW if total else ui.GREEN)])
@@ -409,10 +412,13 @@ def do_info(ui):
         lines.append("  %s  %s" % (iface, addr))
     lines.append("  gateway  %s" % (recon.default_gateway() or "-"))
     lines.append("  nmap     %s" % t("info.mode." + recon.nmap_mode()))
-    try:
-        lines.append("  term     %s colors=%d" % (os.environ.get("TERM", "?"), curses.COLORS if curses.has_colors() else 0))
-    except (curses.error, AttributeError):
-        lines.append("  term     %s" % os.environ.get("TERM", "?"))
+    if hasattr(ui, "keyname"):
+        lines.append("  display  gfx 320x170")
+    else:
+        try:
+            lines.append("  term     %s colors=%d" % (os.environ.get("TERM", "?"), curses.COLORS if curses.has_colors() else 0))
+        except (curses.error, AttributeError):
+            lines.append("  term     %s" % os.environ.get("TERM", "?"))
     lines += ["", t("info.scope")]
     scope = recon.load_scope()
     lines += ["  %s" % n for n in scope] or ["  " + t("empty")]
@@ -511,25 +517,33 @@ def age_str(when):
     return "%dm" % m if m < 60 else "%dh" % (m // 60) if m < 1440 else "%dd" % (m // 1440)
 
 
+def pick_known(ui, title, hosts, gw):
+    """Lista de hosts de escaneos previos. Devuelve una IP o None."""
+    rows = []
+    for h in hosts:
+        name = h["hostname"] or recon.vendor_label(h["vendor"])
+        tags = (" gw" if h["ip"] == gw else "") + (" %dp" % len(h["ports"]) if h["ports"] else "")
+        rows.append({"text": "%-14s %3s%s %s" % (h["ip"], age_str(h["when"]), tags, name[:14])})
+    i = ui.listview("%s (%d)" % (title, len(hosts)), rows, fs("view"))
+    return None if i is None else hosts[i]["ip"]
+
+
 def pick_host(ui, title=None):
-    """Lista de hosts recientes + IP manual. Devuelve una IP o None."""
+    """Menu corto: equipos conocidos / escribir IP / escanear red. Devuelve una IP o None."""
     title = title or t("pick.title")
     gw = recon.default_gateway()
     while True:
         hosts = recon.recent_hosts(exclude=recon.local_ips())
-        rows = []
-        for h in hosts:
-            name = h["hostname"] or recon.vendor_label(h["vendor"])
-            tags = (" gw" if h["ip"] == gw else "") + (" %dp" % len(h["ports"]) if h["ports"] else "")
-            rows.append({"text": "%-14s %3s%s %s" % (h["ip"], age_str(h["when"]), tags, name[:14])})
-        rows.append({"text": t("pick.write"), "attr": curses.A_BOLD})
-        rows.append({"text": t("pick.scannet"), "attr": curses.A_BOLD})
-        i = ui.listview("%s (%d)" % (title, len(hosts)), rows, fs("view"))
+        labels = ([t("pick.known", len(hosts))] if hosts else []) + [t("pick.write"), t("pick.scannet")]
+        i = ui.menu(title, labels)
         if i is None:
             return None
-        if i < len(hosts):
-            return hosts[i]["ip"]
-        if i == len(hosts):
+        if hosts and i == 0:
+            ip = pick_known(ui, title, hosts, gw)
+            if ip:
+                return ip
+            continue
+        if i == (1 if hosts else 0):
             ip = ui.prompt(t("pick.ip"), t("pick.ipprompt"), gw or "")
             if not ip:
                 continue
@@ -690,7 +704,7 @@ def do_keytest(ui):
             ui.put(2 + i, 1, "%5d  | %s" % (code, name))
         k = ui.key()
         try:
-            name = curses.keyname(k).decode("ascii", "replace")
+            name = ui.keyname(k) if hasattr(ui, "keyname") else curses.keyname(k).decode("ascii", "replace")
         except (ValueError, curses.error):
             name = "?"
         hist.append((k, name))
@@ -745,7 +759,11 @@ def status_header(ui):
 
 
 def main(scr):
-    ui = UI(scr)
+    run_app(UI(scr))
+
+
+def run_app(ui):
+    ui.help = lambda: do_help(ui)
     cfg = load_config()
     if not cfg.get("help_seen"):
         do_help(ui)
@@ -780,7 +798,33 @@ def main(scr):
             ui.message(t("err.title"), ["%s: %s" % (type(e).__name__, e)])
 
 
-if __name__ == "__main__":
+def run_gfx():
+    import signal
+    import gfx
+    ui = gfx.make_ui()
+    log = os.path.join(os.path.expanduser("~"), ".config", "CyberVarasRecon", "error.log")
+
+    def bye(*_):
+        raise SystemExit(0)
+    signal.signal(signal.SIGTERM, bye)
+    try:
+        run_app(ui)
+    except SystemExit:
+        raise
+    except BaseException:  # sin terminal no hay donde ver el error: queda en error.log
+        import traceback
+        try:
+            os.makedirs(os.path.dirname(log), exist_ok=True)
+            with open(log, "a") as f:
+                f.write("%s\n%s\n" % (time.strftime("%F %T"), traceback.format_exc()))
+        except OSError:
+            pass
+        raise
+    finally:
+        ui.close()
+
+
+def run_curses():
     sys.stdout.write("\x1b[?25l")  # ocultar el cursor (curs_set falla en la consola del LCD)
     sys.stdout.flush()
     try:
@@ -788,3 +832,22 @@ if __name__ == "__main__":
     finally:
         sys.stdout.write("\x1b[?25h")
         sys.stdout.flush()
+
+
+def entry():
+    # CYBERRECON_UI=gfx|curses fuerza el modo; por defecto: grafico si hay framebuffer LCD, si no curses
+    mode = os.environ.get("CYBERRECON_UI", "auto")
+    if mode == "curses":
+        run_curses()
+    else:
+        try:
+            run_gfx()
+        except (RuntimeError, ImportError, OSError) as e:
+            if mode == "gfx":
+                raise
+            sys.stderr.write("gfx unavailable (%s), using text UI\n" % e)
+            run_curses()
+
+
+if __name__ == "__main__":
+    entry()
